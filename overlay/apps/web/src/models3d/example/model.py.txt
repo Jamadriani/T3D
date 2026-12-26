@@ -1,0 +1,130 @@
+"""A stovetop moka pot. Sizes are in metres, Z is up, the spout faces the front (-Y)."""
+
+import math
+
+import bmesh
+import bpy
+
+SIDES = 8
+
+
+def material(name, color, roughness, metallic=0.0):
+    result = bpy.data.materials.new(name)
+    result.use_nodes = True
+    shader = next(n for n in result.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value = (*color, 1)
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Metallic"].default_value = metallic
+    return result
+
+
+aluminium = material("Aluminium", (0.78, 0.79, 0.80), 0.28, 1.0)
+satin = material("Satin aluminium", (0.62, 0.63, 0.65), 0.45, 1.0)
+bakelite = material("Bakelite", (0.018, 0.016, 0.015), 0.35)
+brass = material("Brass", (0.72, 0.49, 0.20), 0.3, 1.0)
+
+
+def add(name, mesh, surface, smooth=False):
+    item = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(item)
+    mesh.materials.append(surface)
+    for face in mesh.polygons:
+        face.use_smooth = smooth
+    return item
+
+
+def lathe(name, profile, surface, sides=SIDES, bevel=0.0012, smooth=False):
+    """Turns a (radius, height) outline around Z and closes both ends."""
+    mesh = bpy.data.meshes.new(name)
+    shape = bmesh.new()
+    rings = []
+    for radius, height in profile:
+        rings.append(
+            [
+                shape.verts.new(
+                    (
+                        radius * math.sin(2 * math.pi * (i + 0.5) / sides),
+                        -radius * math.cos(2 * math.pi * (i + 0.5) / sides),
+                        height,
+                    )
+                )
+                for i in range(sides)
+            ]
+        )
+    for lower, upper in zip(rings, rings[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            shape.faces.new((lower[i], lower[j], upper[j], upper[i]))
+    shape.faces.new(list(reversed(rings[0])))
+    shape.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(shape, faces=shape.faces)
+    shape.to_mesh(mesh)
+    shape.free()
+    item = add(name, mesh, surface, smooth)
+    if bevel:
+        modifier = item.modifiers.new("edges", "BEVEL")
+        modifier.width = bevel
+        modifier.segments = 2
+        modifier.limit_method = "ANGLE"
+        modifier.angle_limit = math.radians(25)
+    return item
+
+
+def tube(name, points, width, depth, surface):
+    """A rounded bar along a smooth path, for the handle."""
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 10
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for point, position in zip(spline.bezier_points, points):
+        point.co = position
+        point.handle_left_type = point.handle_right_type = "AUTO"
+    curve.bevel_depth = depth
+    curve.bevel_resolution = 4
+    curve.extrude = width
+    curve.use_fill_caps = True
+    item = bpy.data.objects.new(name, curve)
+    bpy.context.scene.collection.objects.link(item)
+    curve.materials.append(surface)
+    return item
+
+
+lathe("boiler", [(0.046, 0), (0.049, 0.004), (0.040, 0.066), (0.040, 0.070)], aluminium)
+lathe("collar", [(0.0385, 0.070), (0.0385, 0.082)], satin, sides=48, bevel=0.001, smooth=False)
+lathe(
+    "upper_chamber",
+    [(0.0385, 0.082), (0.0375, 0.090), (0.0475, 0.150), (0.0482, 0.153)],
+    aluminium,
+)
+lathe("lid", [(0.0492, 0.1535), (0.0492, 0.157), (0.030, 0.167), (0.012, 0.1705)], aluminium)
+lathe("knob", [(0.005, 0.170), (0.006, 0.175), (0.0105, 0.182), (0.0105, 0.188), (0.007, 0.192)], bakelite)
+
+# The spout is a wedge that grows out of the front face.
+spout = bpy.data.meshes.new("spout")
+spout.from_pydata(
+    [
+        (-0.016, -0.040, 0.153), (0.016, -0.040, 0.153), (0, -0.063, 0.1545),
+        (-0.010, -0.036, 0.112), (0.010, -0.036, 0.112), (0, -0.0385, 0.108),
+    ],
+    [],
+    [(0, 1, 2), (0, 2, 5, 3), (1, 4, 5, 2), (3, 5, 4), (0, 3, 4, 1)],
+)
+wedge = add("spout", spout, aluminium)
+edges = wedge.modifiers.new("edges", "BEVEL")
+edges.width, edges.segments = 0.0012, 2
+
+tube(
+    "handle",
+    [(0, 0.040, 0.146), (0, 0.066, 0.150), (0, 0.083, 0.138), (0, 0.080, 0.105), (0, 0.074, 0.082)],
+    0.0045,
+    0.0045,
+    bakelite,
+)
+hinge = lathe("hinge", [(0.0032, -0.011), (0.0032, 0.011)], satin, sides=20, bevel=0, smooth=False)
+hinge.rotation_euler = (0, math.pi / 2, 0)
+hinge.location = (0, 0.048, 0.157)
+
+valve = lathe("safety_valve", [(0.0062, 0), (0.0062, 0.003), (0.0036, 0.0035), (0.0036, 0.007)], brass, sides=6, bevel=0.0004)
+valve.rotation_euler = (0, math.pi / 2, 0)
+valve.location = (0.0395, 0, 0.040)

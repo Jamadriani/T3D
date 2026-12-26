@@ -1,0 +1,12 @@
+/t3code/
+/t3code-before-update-*.patch
+/.tools/
+/.export-*/
+/fresh-check/
+/fresh.log
+__pycache__/
+*.py[cod]
+node_modules/
+.env*
+.DS_Store
+Thumbs.db

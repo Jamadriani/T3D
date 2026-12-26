@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3dstudio: 3D models from your coding agent</title>
+<meta name="description" content="A 3D model studio inside T3 Code. Describe an object, your coding agent builds it, then click a part and say what should change.">
+<meta property="og:title" content="T3dstudio">
+<meta property="og:description" content="Describe an object, your coding agent builds it, then click a part and say what should change.">
+<meta property="og:image" content="https://jamadriani.github.io/T3dstudio/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --page:#f8f6f2;--card:#fdfcfa;--raised:#efebe4;--line:rgba(31,27,22,.1);
+  --text:#1f1b16;--second:#5e554a;--muted:#746b5f;--accent:#b8402c;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--page);color:var(--text);font:400 16px/24px ui-sans-serif,system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--line)}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1152px;margin:0 auto;padding:0 32px}
+nav{display:flex;align-items:center;gap:24px;height:72px;font-size:15px}
+nav a{text-decoration:none;color:var(--second)}
+nav a:hover{color:var(--text)}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:17px;font-weight:600;color:var(--text)}
+h1,h2{font-weight:500;text-wrap:balance}
+h1{font-size:60px;line-height:64px;letter-spacing:-.03em}
+h2{font-size:32px;line-height:40px;letter-spacing:-.01em}
+h3{font-size:16px;line-height:24px;font-weight:600}
+.lead{font-size:19px;line-height:28px;color:var(--second);max-width:34rem}
+.button{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:10px;text-decoration:none;font-weight:500;transition:background-color 150ms var(--ease)}
+.primary{background:var(--accent);color:#fff}.primary:hover{background:#a03522}
+.quiet{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}.quiet:hover{background:#e6e1d8}
+
+/* The hero is the turntable itself: a model with its measurements. */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;min-height:min(680px,calc(100vh - 72px));padding:24px 0 48px}
+.hero .lead{margin:24px 0 32px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.stage{position:relative;margin:0}
+.stage img{width:100%;mix-blend-mode:multiply}
+.stage figcaption{position:absolute;font:400 13px/20px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.stage .count{left:0;top:0}
+
+section{padding:88px 0;border-top:1px solid var(--line)}
+.head{max-width:36rem;margin-bottom:48px}
+.head p{margin-top:12px;color:var(--second)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;list-style:none;padding:0}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fcfcfc;margin-bottom:20px}
+.steps p{margin-top:4px;color:var(--second);font-size:15px}
+
+dl{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--line)}
+dt,dd{padding:20px 0;border-top:1px solid var(--line)}
+dt{font-weight:500}dd{color:var(--second)}
+
+.install{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px}
+.command{margin-bottom:24px}
+.command h3{margin-bottom:8px}
+.box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 16px}
+code{font:400 13px/20px var(--mono)}
+.box code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:8px 0}
+button{font:500 14px/20px inherit;font-family:inherit;height:36px;min-width:72px;padding:0 12px;border:0;border-radius:6px;background:var(--raised);color:var(--text);cursor:pointer;transition:background-color 150ms var(--ease)}
+button:hover{background:#e6e1d8}
+.note{color:var(--second);font-size:15px}
+.install ol{padding-left:20px;margin-top:8px;color:var(--second)}
+.install li{padding:4px 0 4px 4px}
+.install li::marker{font-variant-numeric:tabular-nums;color:var(--muted)}
+.install b{font-weight:500;color:var(--text)}
+.trust{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--second);font-size:14px;line-height:20px}
+footer .wrap{display:flex;gap:32px;justify-content:space-between}
+footer p{max-width:40rem}
+footer div div{display:flex;gap:24px}
+@media (max-width:880px){
+  .wrap{padding:0 20px}
+  nav{gap:20px}nav .extra{display:none}
+  h1{font-size:40px;line-height:44px;letter-spacing:-.02em}
+  h2{font-size:28px;line-height:36px}
+  .hero{grid-template-columns:minmax(0,1fr);padding:40px 0;min-height:0}
+  section{padding:56px 0}
+  .steps,.install{grid-template-columns:minmax(0,1fr);gap:40px}
+  .shot{max-width:420px}
+  dl{grid-template-columns:minmax(0,1fr)}
+  dd{border:0;padding-top:0}dt{padding-bottom:4px}
+  footer .wrap{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="#top"><img src="images/logo.svg" width="24" height="24" alt="">T3dstudio</a>
+    <a class="extra" href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/Jamadriani/T3dstudio">GitHub</a>
+  </nav>
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Describe a 3D model, then point at what to change</h1>
+        <p class="lead">T3dstudio adds a workbench to T3 Code. Your coding agent builds the object while you watch it take shape on a measuring turntable.</p>
+        <div class="actions">
+          <a class="button primary" href="#install">Install it</a>
+          <a class="button quiet" href="https://github.com/Jamadriani/T3dstudio">View the code</a>
+        </div>
+      </div>
+      <figure class="stage">
+        <img src="images/hero.webp" width="1040" height="780" alt="A red mushroom house on a turntable marked with ticks, 10.1 studs tall">
+        <figcaption class="count">7,508 triangles, 18 parts</figcaption>
+      </figure>
+    </div>
+
+    <section id="how">
+      <div class="head">
+        <h2>From a sentence to a part you can point at</h2>
+        <p>The agent writes a script for each model, looks at its own renders and tries again. You see every attempt.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="shot"><img loading="lazy" src="images/library.webp" width="1078" height="1880" alt="The library with a mushroom house, cactus, lantern, toy car and moka pot"></div>
+          <h3>Describe it</h3>
+          <p>Add pictures, pick a style and choose which agent builds it. Finished models collect in one library.</p>
+        </li>
+        <li>
+          <div class="shot"><img loading="lazy" src="images/part.webp" width="1078" height="1880" alt="The cap of the mushroom house selected, with its size and quick changes"></div>
+          <h3>Click a part</h3>
+          <p>Say what should change about it. Each change is a new version you can compare, fork or go back to.</p>
+        </li>
+        <li>
+          <div class="shot"><img loading="lazy" src="images/export.webp" width="1078" height="1880" alt="The export menu open over a moka pot"></div>
+          <h3>Take it with you</h3>
+          <p>Send it into an open Roblox Studio place, or export it for a game, a website or a 3D printer.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <div class="head"><h2>What is on the workbench</h2></div>
+      <dl>
+        <dt>Two ways to build</dt><dd>Blender for baked materials and FBX, or plain Three.js code when Blender isn't installed</dd>
+        <dt>Real sizes</dt><dd>Centimetres or Roblox studs, a stud grid and an R15 avatar to stand next to the model</dd>
+        <dt>Triangle budget</dt><dd>Counts per part, a warning past Roblox's 20,000 limit and a slider that slims a model down</dd>
+        <dt>Styles</dt><dd>Low-poly, cartoon, realistic, hand-painted, voxel, isometric and anime</dd>
+        <dt>Skills</dt><dd>31 built-in modeling guides you can switch on and off, plus your own</dd>
+        <dt>Export</dt><dd>FBX, GLB, OBJ, STL, USDZ, transparent icons, a turntable video or the model's code</dd>
+      </dl>
+    </section>
+
+    <section id="install">
+      <div class="head">
+        <h2>One command, then you approve it</h2>
+        <p>You need T3 Code Desktop 0.1.17 with a signed-in agent. The installer downloads the rest and builds it on your computer.</p>
+      </div>
+      <div class="install">
+        <div>
+          <div class="command">
+            <h3>Windows, in PowerShell</h3>
+            <div class="box"><code tabindex="0">irm https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.ps1 | iex</code><button type="button">Copy</button></div>
+          </div>
+          <div class="command">
+            <h3>macOS and Linux</h3>
+            <div class="box"><code tabindex="0">curl -fsSL https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.sh | sh</code><button type="button">Copy</button></div>
+          </div>
+          <p class="note">Expect about 10 minutes and 7 GB of disk space, because T3 Code is built from source. To update, run the same command again. So far it has been tested on Windows only.</p>
+        </div>
+        <div>
+          <h3>Then switch it on</h3>
+          <ol>
+            <li>In T3 Code Desktop, open <b>View > Use Custom Frontend</b></li>
+            <li>Paste the folder the installer printed</li>
+            <li>Choose <b>Trust and Use</b></li>
+            <li>Open <b>3D Models</b> in a thread's right panel</li>
+          </ol>
+          <p class="note trust">A custom frontend can do anything T3 Code can, so read <a href="https://github.com/Jamadriani/T3dstudio/blob/main/SECURITY.md">what it does with your data</a> before you trust it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <p>T3dstudio is an unofficial community project built on the T3 Code source code. It is not affiliated with, endorsed by or maintained by T3 Tools, Inc.</p>
+    <div>
+      <a href="https://github.com/Jamadriani/T3dstudio/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/Jamadriani/T3dstudio/issues">Report a problem</a>
+    </div>
+  </div>
+</footer>
+<script>
+for (const button of document.querySelectorAll(".box button"))
+  button.addEventListener("click", async () => {
+    const code = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection().selectAllChildren(code);
+      button.textContent = "Selected";
+    }
+    setTimeout(() => (button.textContent = "Copy"), 2000);
+  });
+</script>
+</body>
+</html>

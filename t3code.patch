@@ -1,0 +1,165 @@
+diff --git a/apps/web/src/components/RightPanelTabs.tsx b/apps/web/src/components/RightPanelTabs.tsx
+index a30422e3..ff64f8cf 100644
+--- a/apps/web/src/components/RightPanelTabs.tsx
++++ b/apps/web/src/components/RightPanelTabs.tsx
+@@ -132,6 +132,7 @@ import { isElementOfAnyWindow, useOwnerWindow } from "~/lib/ownerWindow";
+ import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
+ import { textDirection } from "~/textDirection";
+ import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
++import { MODELS_TAB_TITLE, ModelsTabIcon, modelsTabActions } from "~/models3d/tab";
+ 
+ export interface RightPanelTabsHandle {
+   closeSelectedTabs: () => boolean;
+@@ -367,6 +368,7 @@ function SurfaceMenuItem(props: {
+ }
+ 
+ function RightPanelEmptyState(props: {
++  selectionScope?: string | null | undefined;
+   open: boolean;
+   onAddBrowser: () => void;
+   onAddBrowserInProfile: (profileId: string) => void;
+@@ -456,6 +458,7 @@ function RightPanelEmptyState(props: {
+       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
+       onClick: props.onAddDevice,
+     },
++    ...modelsTabActions(props.selectionScope),
+     ...(props.onAddSubagents
+       ? [
+           {
+@@ -683,6 +686,8 @@ function surfaceTitle(
+       return resolve(msg("Linked items"));
+     case "subagents":
+       return resolve(msg("Subagents"));
++    case "models3d":
++      return MODELS_TAB_TITLE;
+     case "issue":
+       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
+       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
+@@ -808,6 +813,8 @@ function SurfaceIcon({
+       return <MessagesSquare className="size-3 shrink-0" />;
+     case "workflow-run":
+       return <WorkflowIcon className="size-3 shrink-0" />;
++    case "models3d":
++      return <ModelsTabIcon />;
+     case "device":
+       return surface.target?.platform === "ios" ? (
+         <AppleIcon className="size-3 shrink-0" />
+@@ -1421,6 +1428,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+       disabledReason: messages(SURFACE_DISABLED_REASONS.device),
+       onClick: props.onAddDevice,
+     },
++    ...modelsTabActions(props.selectionScope),
+     ...(props.onAddSubagents
+       ? [
+           {
+@@ -1980,6 +1988,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+       <div className="flex min-h-0 flex-1 flex-col" data-right-panel-surface-content>
+         {props.activeSurfaceId === null ? (
+           <RightPanelEmptyState
++            selectionScope={props.selectionScope}
+             open={props.open ?? true}
+             onAddBrowser={props.onAddBrowser}
+             onAddBrowserInProfile={props.onAddBrowserInProfile}
+diff --git a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
+index c22532ac..b701aacc 100644
+--- a/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
++++ b/apps/web/src/components/chat/RightPanelSurfaceContent.tsx
+@@ -29,6 +29,7 @@ import {
+   PersistentThreadTerminalPanel,
+   type PersistentThreadTerminalPanelProps,
+ } from "../PersistentThreadTerminals";
++import { ModelsTab } from "../../models3d/tab";
+ import { getConfiguredPreviewUrls } from "../preview/previewEmptyStateLogic";
+ import { pullRequestPanelContext } from "../pullRequest/pullRequestDetail.logic";
+ import { PullRequestDetailGhost } from "../pullRequest/PullRequestGhosts";
+@@ -295,6 +296,8 @@ export function RightPanelSurfaceContent(props: {
+           onClose={() => onCloseSurface(surface)}
+         />
+       );
++    case "models3d":
++      return <ModelsTab threadRef={threadRef} />;
+     case "device":
+       return (
+         <Suspense fallback={null}>
+diff --git a/apps/web/src/components/chat/TimelineUserMessageRow.tsx b/apps/web/src/components/chat/TimelineUserMessageRow.tsx
+index 57807912..e6cd2fe9 100644
+--- a/apps/web/src/components/chat/TimelineUserMessageRow.tsx
++++ b/apps/web/src/components/chat/TimelineUserMessageRow.tsx
+@@ -113,6 +113,7 @@ import {
+   userMessageFileLabel,
+ } from "./TimelineUserMessageRow.logic";
+ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
++import { strip3dStudioAssist } from "../../models3d/assistTag";
+ 
+ // Drawn inside the media so dark screenshots keep an edge on the dark background.
+ const MEDIA_EDGE_CLASS_NAME =
+@@ -698,7 +699,8 @@ function UserTimelineRow({
+   const canOpenSender =
+     senderRef !== null &&
+     (row.message.linkedSender === undefined || linkedSenderEnvironment !== null);
+-  const resolvedContext = resolveUserMessageContext({ ...row.message, text: userMessage.text });
++  const stripped = strip3dStudioAssist(userMessage.text);
++  const resolvedContext = resolveUserMessageContext({ ...row.message, text: stripped.text });
+   const body = splitUserMessageFileQuotes(resolvedContext.text, resolvedContext.records);
+   const annotationImages = new Map(
+     resolvedContext.records.flatMap((candidate) => {
+diff --git a/apps/web/src/rightPanelStore.ts b/apps/web/src/rightPanelStore.ts
+index a9885f8a..08353807 100644
+--- a/apps/web/src/rightPanelStore.ts
++++ b/apps/web/src/rightPanelStore.ts
+@@ -33,6 +33,7 @@ const RIGHT_PANEL_KINDS = [
+   "thread",
+   "linked-thread",
+   "workflow-run",
++  "models3d",
+ ] as const;
+ export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
+ 
+@@ -93,6 +94,7 @@ export type RightPanelSurface =
+     }
+   | { id: "pull-requests"; kind: "pull-requests" }
+   | { id: "subagents"; kind: "subagents" }
++  | { id: "models3d"; kind: "models3d" }
+   /**
+    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
+    * the reference lives in the id so several issues can stay open as peer tabs.
+@@ -361,6 +363,8 @@ const singletonSurface = (
+       return { id: "pull-requests", kind };
+     case "subagents":
+       return { id: "subagents", kind };
++    case "models3d":
++      return { id: "models3d", kind };
+     case "device":
+       return { id: "device", kind };
+   }
+diff --git a/apps/web/src/state/threads.ts b/apps/web/src/state/threads.ts
+index 3b2fc95f..ecb3bcbd 100644
+--- a/apps/web/src/state/threads.ts
++++ b/apps/web/src/state/threads.ts
+@@ -38,11 +38,25 @@ export const olderSettledThreads = createOlderSettledThreadAtoms(
+   connectionAtomRuntime,
+   environmentShell.stateAtom,
+ );
+-export const threadEnvironment = createThreadEnvironmentAtoms(
++const rawThreadEnvironment = createThreadEnvironmentAtoms(
+   connectionAtomRuntime,
+   threadFamilies.snapshotAtom,
+   environmentShell.commandHistoryAtom,
+ );
++export const threadEnvironment: typeof rawThreadEnvironment = {
++  ...rawThreadEnvironment,
++  startTurn: {
++    label: rawThreadEnvironment.startTurn.label,
++    run: (registry, target) =>
++      Effect.promise(() =>
++        import("../models3d/systemBridge").then(({ enrichSystemWide3dTurn }) =>
++          enrichSystemWide3dTurn(target),
++        ),
++      ).pipe(
++        Effect.flatMap((nextTarget) => rawThreadEnvironment.startTurn.run(registry, nextTarget)),
++      ),
++  },
++};
+ const environmentThreads = createEnvironmentThreadStateAtoms(connectionAtomRuntime);
+ export const environmentThreadStateAtom = environmentThreads.stateAtom;
+ export const environmentThreadDetails = createEnvironmentThreadDetailAtoms(
