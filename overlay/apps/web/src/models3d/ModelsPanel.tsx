@@ -245,7 +245,7 @@ export default function ModelsPanel(props: { readonly threadRef: ScopedThreadRef
       {background}
       <header
         role="tablist"
-        aria-label="3D Models sections"
+        aria-label="T3D sections"
         className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-2"
       >
         <button

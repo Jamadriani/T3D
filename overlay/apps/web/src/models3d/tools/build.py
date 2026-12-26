@@ -1,4 +1,4 @@
-"""Builds one version of a model for the 3D Models panel in T3 Code.
+"""Builds one version of a model for the T3D panel in T3 Code.
 
 blender -b --factory-startup --python build.py -- <version folder>
 

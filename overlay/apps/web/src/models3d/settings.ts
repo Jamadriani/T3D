@@ -1,4 +1,4 @@
-// User preferences for the 3D Models panel, persisted locally.
+// User preferences for the T3D panel, persisted locally.
 import * as Schema from "effect/Schema";
 
 import { getLocalStorageItem, useLocalStorage } from "~/hooks/useLocalStorage";

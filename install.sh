@@ -1,13 +1,13 @@
 #!/bin/sh
-# Installs or updates T3dstudio on macOS and Linux.
-#   curl -fsSL https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.sh | sh
-# Set T3DSTUDIO_DIR to choose another folder.
+# Installs or updates T3D on macOS and Linux.
+#   curl -fsSL https://raw.githubusercontent.com/Jamadriani/T3D/main/install.sh | sh
+# Set T3D_DIR to choose another folder.
 set -eu
 
 main() {
-  repository=https://github.com/Jamadriani/T3dstudio.git
+  repository=https://github.com/Jamadriani/T3D.git
   node_version=26.14.0
-  folder=${T3DSTUDIO_DIR:-$HOME/T3dstudio}
+  folder=${T3D_DIR:-$HOME/T3D}
 
   stop() { printf '\n%s\n' "$1" >&2; exit 1; }
   has() { command -v "$1" >/dev/null 2>&1; }
@@ -18,9 +18,9 @@ main() {
     echo "Updating $folder"
     git -C "$folder" pull --ff-only || stop "Could not update $folder. Local changes there may be in the way."
   elif [ -e "$folder" ]; then
-    stop "$folder already exists and is not a T3dstudio install. Set T3DSTUDIO_DIR to another folder."
+    stop "$folder already exists and is not a T3D install. Set T3D_DIR to another folder."
   else
-    echo "Downloading T3dstudio to $folder"
+    echo "Downloading T3D to $folder"
     git clone --depth 1 "$repository" "$folder"
   fi
 

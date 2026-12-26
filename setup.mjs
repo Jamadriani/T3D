@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Downloads T3 Code at the pinned commit, adds 3D Models and builds it.
+// Downloads T3 Code at the pinned commit, adds T3D and builds it.
 // Usage: node setup.mjs [folder]
 // Run it again after pulling this repository: it updates the same checkout.
 import { spawnSync } from "node:child_process";
@@ -124,4 +124,4 @@ One step is left, because T3 Code asks you to approve a custom frontend yourself
 
   1. In T3 Code Desktop, open View > Use Custom Frontend${windows ? " (tap Alt to show the menu)" : ""}
   2. Paste the folder above${copied ? ", which is already on your clipboard" : ""}
-  3. Choose Trust and Use, then open 3D Models in a thread's right panel`);
+  3. Choose Trust and Use, then open T3D in a thread's right panel`);

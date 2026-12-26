@@ -92,7 +92,7 @@ export async function openWorkspace(environmentId: EnvironmentId): Promise<Works
     if (project) return workspaceOf(project);
     await pause(100);
   }
-  throw new Error("T3 Code did not add the 3D Models project. Try again.");
+  throw new Error("T3 Code did not add the T3D project. Try again.");
 }
 
 /** The file's text, or null when it is missing. */

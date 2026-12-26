@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/icon.svg" width="72" height="72" alt=""></p>
 
-<h1 align="center">T3dstudio</h1>
+<h1 align="center">T3D</h1>
 
 <p align="center">
   A 3D model studio inside T3 Code. Describe an object, your coding agent builds it,<br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jamadriani.github.io/T3dstudio/">Website</a> ·
+  <a href="https://jamadriani.github.io/T3D/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/ARCHITECTURE.md">How it works</a> ·
   <a href="SECURITY.md">Security and privacy</a>
@@ -27,7 +27,7 @@
   </tr>
 </table>
 
-> **Unofficial.** T3dstudio is a community project built on the T3 Code source code. It is not affiliated with, endorsed by or maintained by T3 Tools, Inc.
+> **Unofficial.** T3D is a community project built on the T3 Code source code. It is not affiliated with, endorsed by or maintained by T3 Tools, Inc.
 
 ## Install
 
@@ -36,23 +36,23 @@ You need [T3 Code Desktop](https://t3.codes) **0.1.17** with a signed-in agent. 
 **Windows**, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Jamadriani/T3D/main/install.ps1 | iex
 ```
 
 **macOS and Linux:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Jamadriani/T3D/main/install.sh | sh
 ```
 
-It downloads the T3 Code source, adds the studio and builds it in `T3dstudio` in your home folder. Expect about 10 minutes and 7 GB of disk space, because T3 Code is built from source.
+It downloads the T3 Code source, adds the studio and builds it in `T3D` in your home folder. Expect about 10 minutes and 7 GB of disk space, because T3 Code is built from source.
 
 Then switch it on. T3 Code asks you to approve a custom frontend yourself, so the installer can't do this step:
 
 1. In T3 Code Desktop, open **View > Use Custom Frontend**. On Windows and Linux, tap <kbd>Alt</kbd> to show the menu.
 2. Paste the folder the installer printed.
 3. Choose **Trust and Use**.
-4. Open the right panel in any thread and choose **3D Models**.
+4. Open the right panel in any thread and choose **T3D**.
 
 A custom frontend has the same access to your threads and files as T3 Code itself. Read [Security and privacy](SECURITY.md) first.
 
@@ -65,9 +65,9 @@ A custom frontend has the same access to your threads and files as T3 Code itsel
 | To | Do this |
 | --- | --- |
 | Update | Run the install command again |
-| Install somewhere else | Set `T3DSTUDIO_DIR` to a new folder first. Keep the path short on Windows |
+| Install somewhere else | Set `T3D_DIR` to a new folder first. Keep the path short on Windows |
 | Go back to normal T3 Code | **View > Restore Bundled Frontend** |
-| Remove it | Go back to normal T3 Code, then delete the `T3dstudio` folder. Your models stay in `3d-models` |
+| Remove it | Go back to normal T3 Code, then delete the `T3D` folder. Your models stay in `3d-models` |
 
 T3 Code updates itself, and a newer version may stop working with this build. If something breaks after an update, restore the bundled frontend and check here for a new release.
 
@@ -102,7 +102,7 @@ T3 Code updates itself, and a newer version may stop working with this build. If
 
 ### It also helps in your other chats
 
-When a message in any chat looks like a request for a 3D model, T3dstudio adds its skills, build script and save location to the end of it, so the result lands in your library. Your own words take priority, and the added text is hidden from your message bubble. To stop this, open **3D Models > Settings > System-wide 3D Studio** and choose **Turn all off**.
+When a message in any chat looks like a request for a 3D model, T3D adds its skills, build script and save location to the end of it, so the result lands in your library. Your own words take priority, and the added text is hidden from your message bubble. To stop this, open **T3D > Settings > System-wide T3D** and choose **Turn all off**.
 
 ### Before you send to Roblox
 
@@ -110,15 +110,15 @@ When a message in any chat looks like a request for a 3D model, T3dstudio adds i
 
 ## Tested on
 
-Windows 10 with T3 Code Desktop 0.1.17, Node.js 24.24 and 26.14, and Blender 5.2. The macOS and Linux installer is new and hasn't been run on those systems yet. [Tell us how it goes](https://github.com/Jamadriani/T3dstudio/issues).
+Windows 10 with T3 Code Desktop 0.1.17, Node.js 24.24 and 26.14, and Blender 5.2. The macOS and Linux installer is new and hasn't been run on those systems yet. [Tell us how it goes](https://github.com/Jamadriani/T3D/issues).
 
 ## Work on it
 
 With Git and Node.js 24 or newer:
 
 ```sh
-git clone https://github.com/Jamadriani/T3dstudio.git
-cd T3dstudio
+git clone https://github.com/Jamadriani/T3D.git
+cd T3D
 node setup.mjs
 ```
 
@@ -134,4 +134,4 @@ To move to another T3 Code version, export your edits, change the commit and ver
 
 The idea, and parts of the code that talks to T3 Code, come from [t3-3d-studio](https://github.com/MateuszJuszczyk/t3-3d-studio) by Mateusz Juszczyk. Slimming uses [meshoptimizer](https://github.com/zeux/meshoptimizer) by Arseny Kapoulkine. The skills are adapted from eleven MIT-licensed collections listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-T3dstudio is released under the [MIT License](LICENSE).
+T3D is released under the [MIT License](LICENSE).

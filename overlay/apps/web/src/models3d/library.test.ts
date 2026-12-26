@@ -500,9 +500,9 @@ describe("built-in 3D skills", () => {
     expect(looksLike3dModelPrompt("make a low-poly medieval sword 3d model for Roblox")).toBe(true);
     expect(looksLike3dModelPrompt("export a glb mesh in Blender")).toBe(true);
     expect(looksLike3dModelPrompt("fix the React button alignment in Sidebar.tsx")).toBe(false);
-    expect(
-      looksLike3dModelPrompt("Build a 3D model in Blender for the 3D Models panel:\n> cup"),
-    ).toBe(false);
+    expect(looksLike3dModelPrompt("Build a 3D model in Blender for the T3D panel:\n> cup")).toBe(
+      false,
+    );
 
     expect(detectStyleFromPrompt("build a voxel castle prop")).toBe("voxel");
     expect(detectStyleFromPrompt("make a chibi cat 3d model")).toBe("cartoon");
@@ -644,7 +644,7 @@ describe("built-in 3D skills", () => {
     ).toBe(true);
   });
 
-  it("switches build briefs and progress steps when 3D Studio interview mode is enabled", () => {
+  it("switches build briefs and progress steps when T3D interview mode is enabled", () => {
     const direct = newBrief({ root, id: "lamp-a1b2c3", version: version(1), images: 0 });
     expect(direct).toContain("decide for yourself instead of asking");
     expect(direct).not.toContain("Interview mode is ON");

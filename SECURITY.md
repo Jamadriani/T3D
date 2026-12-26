@@ -13,7 +13,7 @@ A custom frontend runs with the same access as T3 Code itself. It can read your 
 
 ## What it changes in other chats
 
-When a message in any T3 Code chat looks like a request for a 3D model, the panel adds instructions to the end of it: which skills to follow, how to run the build script and where to save the model. The chat hides that added text from your message bubble. To stop it, open **3D Models > Settings > System-wide 3D Studio** and choose **Turn all off**.
+When a message in any T3 Code chat looks like a request for a 3D model, the panel adds instructions to the end of it: which skills to follow, how to run the build script and where to save the model. The chat hides that added text from your message bubble. To stop it, open **T3D > Settings > System-wide T3D** and choose **Turn all off**.
 
 ## What the installer does
 
@@ -21,4 +21,4 @@ When a message in any T3 Code chat looks like a request for a 3D model, the pane
 
 ## Report a problem
 
-Use [private vulnerability reporting](https://github.com/Jamadriani/T3dstudio/security/advisories/new) instead of a public issue.
+Use [private vulnerability reporting](https://github.com/Jamadriani/T3D/security/advisories/new) instead of a public issue.

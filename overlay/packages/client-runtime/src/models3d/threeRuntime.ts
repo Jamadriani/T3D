@@ -1,4 +1,4 @@
-// Exposes the installed three.js modules as static URLs so 3D Studio's Node code-builder needs no npm install.
+// Exposes the installed three.js modules as static URLs so T3D's Node code-builder needs no npm install.
 import threeCoreUrl from "../../node_modules/three/build/three.core.min.js?url";
 import threeModuleUrl from "../../node_modules/three/build/three.module.min.js?url";
 import gltfExporterUrl from "three/addons/exporters/GLTFExporter.js?url";

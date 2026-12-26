@@ -1,4 +1,4 @@
-// Inline interview prompt so the user can answer the agent's questions right inside 3D Studio.
+// Inline interview prompt so the user can answer the agent's questions right inside T3D.
 import {
   buildPendingUserInputAnswers,
   setPendingUserInputCustomAnswer,
@@ -274,7 +274,7 @@ function InterviewPromptBody(props: {
   );
 }
 
-/** Shows the agent's live multiple-choice interview inline inside 3D Studio, or falls back to a thread hint. */
+/** Shows the agent's live multiple-choice interview inline inside T3D, or falls back to a thread hint. */
 export function InterviewCard(props: {
   readonly at: Workspace;
   readonly model: Model;

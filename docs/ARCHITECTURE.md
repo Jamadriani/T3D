@@ -50,7 +50,7 @@ A change copies the script of the version it starts from. When that version was 
 
 `t3code.patch` wraps the call that starts a turn. `systemBridge.ts` checks the message for 3D modeling words. If none match, the message goes through unchanged. Otherwise it writes the build script and active skills to `3d-models` and appends a `<t3_3d_studio_assist>` block with their paths and a folder for the result. MCP presets are never included. If any step fails or takes longer than four seconds, the original message is sent as it is.
 
-`assistTag.ts` removes the block when the chat draws your message. The library finds the finished model the next time it loads. Each part has its own switch under **Settings > System-wide 3D Studio**.
+`assistTag.ts` removes the block when the chat draws your message. The library finds the finished model the next time it loads. Each part has its own switch under **Settings > System-wide T3D**.
 
 ## Into Roblox Studio
 

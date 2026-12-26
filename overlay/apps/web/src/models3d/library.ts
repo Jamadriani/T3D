@@ -7,7 +7,7 @@ import { skillsBriefSection, type BuiltinSkill } from "./skills";
 
 /** The folder that holds every model. It is a T3 Code project, so agents can work in it. */
 export const LIBRARY_FOLDER = "3d-models";
-export const LIBRARY_TITLE = "3D Models";
+export const LIBRARY_TITLE = "T3D";
 
 /** Roblox refuses a single mesh above this, and every named part becomes one mesh there. */
 export const ROBLOX_PART_LIMIT = 20_000;
@@ -645,7 +645,7 @@ export function newBrief(input: {
   const skills = skillsBriefSection(root, input.skills ?? []);
   const mcps = mcpBriefSection(input.mcps ?? [], input.mcpServers ?? []);
   const isCode = input.version.engine === "code";
-  return `${isCode ? "Build a 3D model purely in code (Three.js)" : "Build a 3D model in Blender"} for the 3D Models panel:
+  return `${isCode ? "Build a 3D model purely in code (Three.js)" : "Build a 3D model in Blender"} for the T3D panel:
 
 ${quoted(input.version.prompt)}
 ${style ? `\nThe user picked a style. ${style.brief}\n` : ""}${images}${skills}${mcps}
@@ -678,7 +678,7 @@ export function changeBrief(input: {
       : `\nThe attached ${input.images === 1 ? "picture shows" : "pictures show"} what they mean.\n`;
   const skills = skillsBriefSection(root, input.skills ?? []);
   const mcps = mcpBriefSection(input.mcps ?? [], input.mcpServers ?? []);
-  return `Change the 3D model "${model.name.replaceAll('"', "'")}" for the 3D Models panel:
+  return `Change the 3D model "${model.name.replaceAll('"', "'")}" for the T3D panel:
 
 ${quoted(version.prompt)}
 ${parts}${images}${skills}${mcps}

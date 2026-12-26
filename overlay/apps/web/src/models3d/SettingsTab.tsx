@@ -57,7 +57,7 @@ export function SettingsTab() {
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-medium">3D Models settings</p>
+          <p className="text-sm font-medium">T3D settings</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Customize automatic skill matching, turntable defaults, and Roblox safety checks.
           </p>
@@ -78,7 +78,7 @@ export function SettingsTab() {
 
       <div className="mt-3 flex flex-col gap-3">
         <SettingSection
-          title="System-wide 3D Studio"
+          title="System-wide T3D"
           action={
             <Button
               variant="ghost"
@@ -96,32 +96,32 @@ export function SettingsTab() {
           }
         >
           <SettingRow
-            label="Use 3D Studio skills in other chats"
-            description="Share your enabled 3D Studio skills with agents in chats outside 3D Studio when a prompt involves a 3D model. Turn off to keep 3D skills inside 3D Studio only."
+            label="Use T3D skills in other chats"
+            description="Share your enabled T3D skills with agents in chats outside T3D when a prompt involves a 3D model. Turn off to keep 3D skills inside T3D only."
             control={
               <Switch
                 size="sm"
                 checked={settings.systemWide3dSkills}
-                aria-label="Use 3D Studio skills in other chats"
+                aria-label="Use T3D skills in other chats"
                 onCheckedChange={(checked) => update("systemWide3dSkills", checked)}
               />
             }
           />
           <SettingRow
-            label="Use 3D Studio build script in other chats"
-            description="Share the headless Blender build script (tools/build.py) in other chats so agents can validate, bake, preview, and export models automatically. 3D Studio MCP presets stay inside 3D Studio only."
+            label="Use T3D build script in other chats"
+            description="Share the headless Blender build script (tools/build.py) in other chats so agents can validate, bake, preview, and export models automatically. T3D MCP presets stay inside T3D only."
             control={
               <Switch
                 size="sm"
                 checked={settings.systemWideBuildScript}
-                aria-label="Use 3D Studio build script in other chats"
+                aria-label="Use T3D build script in other chats"
                 onCheckedChange={(checked) => update("systemWideBuildScript", checked)}
               />
             }
           />
           <SettingRow
             label="Auto-save all 3D models to library"
-            description="Ask agents in any project or thread to save a copy of every 3D model they create into your 3D Models library so it appears here automatically."
+            description="Ask agents in any project or thread to save a copy of every 3D model they create into your T3D library so it appears here automatically."
             control={
               <Switch
                 size="sm"
@@ -148,7 +148,7 @@ export function SettingsTab() {
           />
           <SettingRow
             label="Interview before building"
-            description="Have the agent ask 2 to 4 quick multiple-choice questions inside 3D Studio about your prompt before writing the model script."
+            description="Have the agent ask 2 to 4 quick multiple-choice questions inside T3D about your prompt before writing the model script."
             control={
               <Switch
                 size="sm"

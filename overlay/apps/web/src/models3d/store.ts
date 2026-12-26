@@ -279,7 +279,7 @@ export async function loadLibrary(at: Workspace): Promise<void> {
   await Promise.all(models.map((model) => readPictures(at, model.id, [model.current])));
 }
 
-/** Imports a local `.glb` or `.gltf` file from any project into the 3D Models library. */
+/** Imports a local `.glb` or `.gltf` file from any project into the T3D library. */
 export async function importModelFile(at: Workspace, file: File): Promise<void> {
   const engine = await loadEngine();
   const asset = await engine.loadAsset(await file.arrayBuffer());

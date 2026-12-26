@@ -343,7 +343,7 @@ export function ModelView(props: {
         <IconButton label={`3D MCP tools (${props.mcpSummary} on)`} onClick={props.onOpenMcp}>
           <PlugIcon />
         </IconButton>
-        <IconButton label="3D Models settings" onClick={props.onOpenSettings}>
+        <IconButton label="T3D settings" onClick={props.onOpenSettings}>
           <SettingsIcon />
         </IconButton>
         {shown && !running && !sending ? (

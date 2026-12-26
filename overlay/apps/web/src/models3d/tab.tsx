@@ -1,4 +1,4 @@
-// Everything T3 Code's own files import from 3D Models.
+// Everything T3 Code's own files import from T3D.
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { BoxIcon } from "lucide-react";
@@ -8,7 +8,7 @@ import { useRightPanelStore } from "~/rightPanelStore";
 
 const ModelsPanel = lazy(() => import("./ModelsPanel"));
 
-export const MODELS_TAB_TITLE = "3D Models";
+export const MODELS_TAB_TITLE = "T3D";
 export const ModelsTabIcon = () => <BoxIcon className="size-3 shrink-0" />;
 
 /** The panel's launcher and its entry in the + menu. Pages without a thread have neither. */
@@ -37,7 +37,7 @@ class Guard extends Component<{ readonly children: ReactNode }, { readonly error
     if (this.state.error === null) return this.props.children;
     return (
       <p role="alert" className="p-4 text-sm text-muted-foreground">
-        3D Models stopped: {String(this.state.error)}. Close this tab and open it again.
+        T3D stopped: {String(this.state.error)}. Close this tab and open it again.
       </p>
     );
   }

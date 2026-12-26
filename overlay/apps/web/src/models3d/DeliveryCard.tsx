@@ -11,7 +11,7 @@ import { readPanelSettings } from "./settings";
 import { dismissDelivery, sendToRoblox, stopDelivery } from "./store";
 import { errorText, type Workspace } from "./workspace";
 
-/** Asks by default, since an upload cannot be taken back (configurable in 3D Models settings). */
+/** Asks by default, since an upload cannot be taken back (configurable in T3D settings). */
 export async function askAndSend(at: Workspace, model: Model, version: Version): Promise<void> {
   if (!readPanelSettings().confirmRobloxSend) {
     await sendToRoblox(at, model.id, version);

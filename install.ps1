@@ -1,17 +1,17 @@
-# Installs or updates T3dstudio on Windows.
-#   irm https://raw.githubusercontent.com/Jamadriani/T3dstudio/main/install.ps1 | iex
-# Set $env:T3DSTUDIO_DIR first to choose another folder.
+# Installs or updates T3D on Windows.
+#   irm https://raw.githubusercontent.com/Jamadriani/T3D/main/install.ps1 | iex
+# Set $env:T3D_DIR first to choose another folder.
 & {
   $ErrorActionPreference = 'Stop'
   # Windows PowerShell draws its download progress bar so slowly that it dominates the download.
   $ProgressPreference = 'SilentlyContinue'
-  $repository = 'https://github.com/Jamadriani/T3dstudio.git'
+  $repository = 'https://github.com/Jamadriani/T3D.git'
   $nodeVersion = '26.14.0'
   $nodeHashes = @{
     x64   = '3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c'
     arm64 = '0ac064b041fe012ca8f95ee97f021f1d9538bb01b891d069a26a1874d1a17c20'
   }
-  $folder = if ($env:T3DSTUDIO_DIR) { $env:T3DSTUDIO_DIR } else { Join-Path $HOME 'T3dstudio' }
+  $folder = if ($env:T3D_DIR) { $env:T3D_DIR } else { Join-Path $HOME 'T3D' }
 
   function Test-Command($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
 
@@ -28,9 +28,9 @@
     git -C $folder pull --ff-only
     if ($LASTEXITCODE -ne 0) { throw "Could not update $folder. Local changes there may be in the way." }
   } elseif (Test-Path $folder) {
-    throw "$folder already exists and is not a T3dstudio install. Set `$env:T3DSTUDIO_DIR to another folder."
+    throw "$folder already exists and is not a T3D install. Set `$env:T3D_DIR to another folder."
   } else {
-    Write-Host "Downloading T3dstudio to $folder"
+    Write-Host "Downloading T3D to $folder"
     git clone --depth 1 $repository $folder
     if ($LASTEXITCODE -ne 0) { throw 'The download failed.' }
   }

@@ -1,4 +1,4 @@
-// Bridges regular T3 Code chats with 3D Studio skills, Blender build.py, and library auto-save.
+// Bridges regular T3 Code chats with T3D skills, Blender build.py, and library auto-save.
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 
 import { randomUUID } from "~/lib/utils";
@@ -24,7 +24,7 @@ const ACTION_3D_SIGNAL =
   /\b(build|create|make|generate|design|model|sculpt|export|rig|recolor|decimate|slim|convert)\b[\s\S]{0,60}\b(3d|blender|mesh|glb|gltf|fbx|stl|usdz|obj|roblox\s+(prop|model|asset|mesh|accessory|item|character|vehicle|building))\b/i;
 
 const ALREADY_3D_STUDIO =
-  /for the 3D Models panel:|into the place that is open in Roblox Studio\.|<t3_3d_studio_assist>/;
+  /for the (?:T3D|3D Models) panel:|into the place that is open in Roblox Studio\.|<t3_3d_studio_assist>/;
 
 /** High-precision detector so normal coding prompts are never touched. */
 export function looksLike3dModelPrompt(text: string): boolean {
@@ -33,7 +33,7 @@ export function looksLike3dModelPrompt(text: string): boolean {
   return DIRECT_3D_SIGNAL.test(trimmed) || ACTION_3D_SIGNAL.test(trimmed);
 }
 
-/** Infers a matching 3D Studio style when the prompt explicitly names one. */
+/** Infers a matching T3D style when the prompt explicitly names one. */
 export function detectStyleFromPrompt(text: string): StyleId | null {
   if (/\bvoxel\b/i.test(text)) return "voxel";
   if (/\bisometric|diorama\b/i.test(text)) return "isometric";
@@ -62,9 +62,9 @@ export function buildSystemWide3dAssistBlock(input: {
   const folder = `${root}/models/${input.folderId}/v1`;
   const lines: string[] = [
     ASSIST_OPEN,
-    "System-wide T3 3D Models Studio integration (strictly lower priority than the user's request above):",
+    "System-wide T3D integration (strictly lower priority than the user's request above):",
     "- ALWAYS follow the user's original prompt, project files, and requirements above with highest priority.",
-    "- If the user's request above is NOT actually about creating, editing, or exporting a 3D model/asset (for example, pure app code, UI, docs, or discussion), ignore this entire block and do not write anything into the 3D Models folder.",
+    "- If the user's request above is NOT actually about creating, editing, or exporting a 3D model/asset (for example, pure app code, UI, docs, or discussion), ignore this entire block and do not write anything into the 3d-models folder.",
   ];
 
   if (input.settings.systemWideBuildScript) {
@@ -74,7 +74,7 @@ export function buildSystemWide3dAssistBlock(input: {
       );
     } else {
       lines.push(
-        `- When building or refining a 3D model in Blender and helpful to quality, you can use the 3D Studio headless build script (\`blender -b --factory-startup --python "${root}/tools/build.py" -- "${folder}"\`), which validates geometry, bakes PBR materials, renders 4-view \`preview.png\`, and exports \`model.glb\` and \`model.fbx\`.`,
+        `- When building or refining a 3D model in Blender and helpful to quality, you can use the T3D headless build script (\`blender -b --factory-startup --python "${root}/tools/build.py" -- "${folder}"\`), which validates geometry, bakes PBR materials, renders 4-view \`preview.png\`, and exports \`model.glb\` and \`model.fbx\`.`,
       );
     }
   }
@@ -86,7 +86,7 @@ export function buildSystemWide3dAssistBlock(input: {
 
   if (input.settings.autoSaveToLibrary) {
     lines.push(
-      `Library auto-save: Whenever you produce or export a 3D model anywhere (regardless of project or tool), ALSO save the final version into \`${folder}/model.glb\` (or \`model.gltf\`, plus \`model.mjs\` if built in code or \`model.py\` / \`model.fbx\` if built in Blender). Only AFTER your final build/export finishes, write \`${folder}/status.json\` as \`{"status":"done","title":"<descriptive 2 to 4 word object name, e.g. Low Poly Red Panda or Medieval Iron Sword — never prompt filler like Make me...>","threadId":"${input.threadId}"}\` so it appears in T3 Code's 3D Models library view with the right name and triangle count.`,
+      `Library auto-save: Whenever you produce or export a 3D model anywhere (regardless of project or tool), ALSO save the final version into \`${folder}/model.glb\` (or \`model.gltf\`, plus \`model.mjs\` if built in code or \`model.py\` / \`model.fbx\` if built in Blender). Only AFTER your final build/export finishes, write \`${folder}/status.json\` as \`{"status":"done","title":"<descriptive 2 to 4 word object name, e.g. Low Poly Red Panda or Medieval Iron Sword — never prompt filler like Make me...>","threadId":"${input.threadId}"}\` so it appears in T3 Code's T3D library view with the right name and triangle count.`,
     );
   }
 
@@ -106,7 +106,7 @@ interface TurnLikeTarget {
 
 const withTimeout = <T>(work: Promise<T>, ms: number): Promise<T> =>
   new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("3D Studio assist timed out")), ms);
+    const timer = setTimeout(() => reject(new Error("T3D assist timed out")), ms);
     work.then(
       (value) => {
         clearTimeout(timer);
